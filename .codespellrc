@@ -1,4 +1,4 @@
 [codespell]
-skip = ./_site,./.git,./.jekyll-cache,./assets,./Gemfile.lock,./node_modules,./_bibliography
+skip = ./_site,./.git,./.jekyll-cache,./assets,./Gemfile.lock,./node_modules,./_bibliography,./vendor
 # Add false positives here, comma-separated, lowercase.
 ignore-words-list = nd,te,rouge
