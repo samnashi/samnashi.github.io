@@ -3,49 +3,12 @@ title: Task Complexity Analysis
 description: A 100-question math benchmark ranks small language models differently depending on which 100 questions you draw. We resample 100-question subsets from MATH 500 and from the other 4,500 questions of the Hendrycks MATH test set, 20,000 times per sampling strategy, and measure how much the ranking of 11 small (≤7B) open-weight models, scored by an LLM judge, moves. Stratifying by subject and tilting toward higher theoretical difficulty (the levels assigned by the dataset authors) cuts rank entropy by about 7% on both pools, but the gain is uneven across models and no single difficulty tilt is best on both pools.
 
 date: 2026-12-10
-future: true
-htmlwidgets: true
-hidden: true
+categories: [Data Science]
+tags: [llm-evaluation, benchmarks]
 math: true
 
-# Mermaid diagrams
-mermaid:
-  enabled: true
-  zoomable: true
-
-# must be the exact same name as your blogpost
-bibliography: 2026-12-10-task-complexity-analysis.bib
-
-# Add a table of contents to your post.
-#   - make sure that TOC names match the actual section names
-#     for hyperlinks within the post to work correctly.
-#   - please use this format rather than manually creating a markdown table of contents.
-toc:
-  - name: Key Findings
-  - name: Introduction
-  - name: Setup
-    subsections:
-      - name: Question Pools
-      - name: Sampling Strategies
-      - name: Models and Scoring
-      - name: Measuring Ranking Stability
-  - name: Results
-    subsections:
-      - name: Random Subsets Are a Noisy Ranking Instrument
-      - name: Tilting Toward Hard Questions Helps on Both Pools
-      - name: The Gain Is Uneven Across Models
-      - name: No Single Difficulty Tilt Wins Everywhere
-  - name: Interpretation
-  - name: Recommendations
-  - name: Limitations
-  - name: Appendix
+mermaid: true
 ---
-
-<style>
-figcaption {
-  color: white !important;
-}
-</style>
 
 <style>
 .info-panel {
@@ -74,15 +37,15 @@ figcaption {
 
 ## Introduction
 
-Small language models (1–7B parameters) are attracting sustained interest <d-cite key="belcak2025small"></d-cite>: they are cheap to train, run on-device, and serve as draft models in speculative decoding <d-cite key="chen2023accelerating"></d-cite>. They are usually evaluated on benchmarks built to challenge models orders of magnitude larger.
+Small language models (1–7B parameters) are attracting sustained interest {% cite belcak2025small --file 2026-12-10-task-complexity-analysis %}: they are cheap to train, run on-device, and serve as draft models in speculative decoding {% cite chen2023accelerating --file 2026-12-10-task-complexity-analysis %}. They are usually evaluated on benchmarks built to challenge models orders of magnitude larger.
 
-That mismatch has a practical cost. When a benchmark is too hard for the models being compared, their scores bunch together, and the ordering starts to depend on which questions happened to be included. A model that is third on one 100-question draw can be seventh on the next without any difference in capability. We call this _ranking shakeup_, in the spirit of earlier work showing how sensitive leaderboards are to benchmark details <d-cite key="alzahrani2024benchmarks"></d-cite>.
+That mismatch has a practical cost. When a benchmark is too hard for the models being compared, their scores bunch together, and the ordering starts to depend on which questions happened to be included. A model that is third on one 100-question draw can be seventh on the next without any difference in capability. We call this _ranking shakeup_, in the spirit of earlier work showing how sensitive leaderboards are to benchmark details {% cite alzahrani2024benchmarks --file 2026-12-10-task-complexity-analysis %}.
 
-This post asks a narrow, practical question: **if you can only afford a 100-question math evaluation, how should you choose the 100 questions so that the ranking you report is reproducible?** We go back to the Hendrycks MATH dataset <d-cite key="hendrycks2021measuring"></d-cite>, the source of the widely used MATH 500 subset <d-cite key="lightman2023lets"></d-cite>, and compare ways of drawing 100 questions from it.
+This post asks a narrow, practical question: **if you can only afford a 100-question math evaluation, how should you choose the 100 questions so that the ranking you report is reproducible?** We go back to the Hendrycks MATH dataset {% cite hendrycks2021measuring --file 2026-12-10-task-complexity-analysis %}, the source of the widely used MATH 500 subset {% cite lightman2023lets --file 2026-12-10-task-complexity-analysis %}, and compare ways of drawing 100 questions from it.
 
-Note that we chose sampling strategies that are still easy to interpret, and chosen a priori. 
+Note that we chose sampling strategies that are still easy to interpret, and chosen a priori.
 
-We did try to come up with another sampling strategy that involves optimization, but that is the topic for another blog post. 
+We did try to come up with another sampling strategy that involves optimization, but that is the topic for another blog post.
 
 ## Setup
 
@@ -101,12 +64,12 @@ flowchart LR
     end
     subgraph LOOP["2 · Repeated for 2 pools × 9 strategies"]
         direction TB
-        STRAT{"Sampling<br/>strategy"}
+        STRATEGY{"Sampling<br/>strategy"}
         DRAW["Draw 100 questions<br/>20,000 times"]
         RANK["Each draw: accuracy per<br/>model, rank the 11 models"]
         RANKS[("20,000 rankings")]
         MET["Stability metrics<br/>rank entropy · volatility<br/>τ · ρ"]
-        STRAT --> DRAW --> RANK --> RANKS --> MET
+        STRATEGY --> DRAW --> RANK --> RANKS --> MET
     end
     ONCE ==> LOOP
     classDef data fill:#e7f3ff,stroke:#2196F3,color:#0d2b45
@@ -116,7 +79,7 @@ flowchart LR
     classDef bad fill:#fdecea,stroke:#d9534f,color:#4a1210
     class SRC,POOLS,TAB,RANKS data
     class GEN,JUDGE,DRAW,RANK step
-    class STRAT choice
+    class STRATEGY choice
     class MET good
 ```
 
@@ -557,19 +520,21 @@ flowchart TD
 
 ### Solving Prompt
 
-Used by `math_eval_harness.py` for every candidate model. The user prompt follows SimpleRL-Zoo <d-cite key="zeng2025simplerl"></d-cite>, with one extra line reinforcing the `\boxed{}` marker so that answers can be extracted reliably.
+Used by `math_eval_harness.py` for every candidate model. The user prompt follows SimpleRL-Zoo {% cite zeng2025simplerl --file 2026-12-10-task-complexity-analysis %}, with one extra line reinforcing the `\boxed{}` marker so that answers can be extracted reliably.
 
 {% raw %}
-```
+
+```python
 user_prompt_simplerl_zoo = "{}\nPlease reason step by step,
 and put your final answer within \\boxed{{}}.
 PUT YOUR CORRECT FINAL ANSWER WITHIN \\boxed{{}}!!!"
 ```
+
 {% endraw %}
 
 The system prompt is:
 
-```
+```text
 You are a helpful assistant
 ```
 
@@ -578,6 +543,7 @@ You are a helpful assistant
 Used by `answer_checker.py`. The judge receives the system prompt below, and a user prompt built from the template, with the `{…}` fields filled in for each response. `candidate_extracted` is the regex-extracted `\boxed{}` answer, or `(none extracted)`. Both are shown exactly as in the script, where a `\` at the end of a line joins it to the next.
 
 {% raw %}
+
 ```python
 SYSTEM_PROMPT_JUDGE = """You are an exacting, impartial math-answer grader.
 
@@ -616,6 +582,7 @@ only whether its final answer matches the gold answer):
 {candidate_full_response}
 """
 ```
+
 {% endraw %}
 
 ### All Nine Strategies
@@ -795,7 +762,7 @@ $$\rho = 1 - \frac{6\sum_m d_m^2}{M(M^2-1)}$$
 
 The subject × level counts used by `base_subjlvl`:
 
-```
+```python
     constraints_base_subjlvl = [
         {'subject': 'Intermediate Algebra', 'level': 5, 'count': 7},
         {'subject': 'Algebra', 'level': 4, 'count': 6},
@@ -834,3 +801,7 @@ The subject × level counts used by `base_subjlvl`:
         {'subject': 'Counting & Probability', 'level': 1, 'count': 1}
     ]
 ```
+
+## References
+
+{% bibliography --file 2026-12-10-task-complexity-analysis --cited %}
