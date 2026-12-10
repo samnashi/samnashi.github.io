@@ -266,7 +266,7 @@ So the headline order (who is first, who is last) is safe, and the mid-table ord
 
 ### Tilting Toward Hard Questions Helps on Both Pools
 
-**H100 (drawn from Hendrycks' 4500)**
+**H100 (drawn from Hendrycks' 4500):**
 
 | Strategy | Mean τ ↑ | Mean ρ ↑ | Mean entropy (bits) ↓ | Overall volatility ↓ |
 | :--- | ---: | ---: | ---: | ---: |
@@ -274,7 +274,7 @@ So the headline order (who is first, who is last) is safe, and the mid-table ord
 | `base_subjlvl` | 0.808 | 0.913 | 1.525 | 0.823 |
 | `high_subjlvl` | **0.826** | **0.924** | **1.446** | **0.766** |
 
-**M100 (drawn from MATH 500)**
+**M100 (drawn from MATH 500):**
 
 | Strategy | Mean τ ↑ | Mean ρ ↑ | Mean entropy (bits) ↓ | Overall volatility ↓ |
 | :--- | ---: | ---: | ---: | ---: |
@@ -308,7 +308,7 @@ The figures below show the most frequent rank of each model under each strategy,
 
 An average over 11 models hides who benefits. The tables below give rank entropy per model, in bits, with models ordered by their mean rank under uniform sampling. The last column is the change from `no_constraints` to `high_subjlvl`; negative means more stable.
 
-**H100**
+**H100:**
 
 | Model | Mean rank | `no_constraints` | `base_subjlvl` | `high_subjlvl` | Change |
 | :--- | ---: | ---: | ---: | ---: | ---: |
@@ -324,7 +324,7 @@ An average over 11 models hides who benefits. The tables below give rank entropy
 | `llama-3.2-3b-instruct` | 9.3 | 1.57 | 1.59 | 1.46 | −0.11 |
 | `gemma-3-1b` | 11.0 | 0.00 | 0.00 | 0.10 | +0.10 |
 
-**M100**
+**M100:**
 
 | Model | Mean rank | `no_constraints` | `base_subjlvl` | `high_subjlvl` | Change |
 | :--- | ---: | ---: | ---: | ---: | ---: |
@@ -646,7 +646,7 @@ flowchart TD
 
 Each figure shows five of the 20,000 draws for one strategy. They are illustrations of what a ranking looks like from draw to draw, not a basis for comparing strategies. Across all of them: `nemotron-research-reasoning-qwen-1.5b` is first in every M100 draw shown, `gemma-3-1b` is last in every H100 draw shown, and the movement is in between.
 
-**H100, theoretical-difficulty strategies**
+**H100, theoretical-difficulty strategies:**
 
 <div class="l-screen" style="max-width: 3000px;">
 {% include figure.liquid path="assets/img/posts/task-complexity-analysis/ranking_shifts_h100_base_subjlvl.png" class="img-fluid"
@@ -663,7 +663,7 @@ Each figure shows five of the 20,000 draws for one strategy. They are illustrati
    caption="<b>H100, <i>low_subjlvl</i>.</b> The least stable theoretical-difficulty strategy on this pool. <code>smollm3-3b-128k</code> ranges from 4th to 8th." %}
 </div>
 
-**H100, empirical-difficulty strategies**
+**H100, empirical-difficulty strategies:**
 
 <div class="l-screen" style="max-width: 3000px;">
 {% include figure.liquid path="assets/img/posts/task-complexity-analysis/ranking_shifts_h100_base_empdiffic.png" class="img-fluid"
@@ -685,7 +685,7 @@ Each figure shows five of the 20,000 draws for one strategy. They are illustrati
    caption="<b>H100, <i>high_empdiffic</i></b> (hardest bins). Highest volatility on this pool; even the top three reshuffle." %}
 </div>
 
-**M100, theoretical-difficulty strategies**
+**M100, theoretical-difficulty strategies:**
 
 <div class="l-screen" style="max-width: 3000px;">
 {% include figure.liquid path="assets/img/posts/task-complexity-analysis/ranking_shifts_m100_base_subjlvl.png" class="img-fluid"
@@ -702,7 +702,7 @@ Each figure shows five of the 20,000 draws for one strategy. They are illustrati
    caption="<b>M100, <i>low_subjlvl</i>.</b> The most stable strategy on this pool. The top five and bottom two positions are identical in all five draws." %}
 </div>
 
-**M100, empirical-difficulty strategies**
+**M100, empirical-difficulty strategies:**
 
 <div class="l-screen" style="max-width: 3000px;">
 {% include figure.liquid path="assets/img/posts/task-complexity-analysis/ranking_shifts_m100_base_empdiffic.png" class="img-fluid"
