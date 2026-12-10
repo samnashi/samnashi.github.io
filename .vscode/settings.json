@@ -1,0 +1,9 @@
+{
+  // Keep build output out of search and the file tree.
+  "files.exclude": { "_site": true, ".jekyll-cache": true },
+  "search.exclude": { "_site": true, ".jekyll-cache": true, "Gemfile.lock": true },
+  // Markdown uses two trailing spaces as a line break; don't strip them.
+  "[markdown]": { "files.trimTrailingWhitespace": false }
+  // Security: dev.containers.* credential settings belong in your User
+  // settings, never here, where a change to the repo could switch them back.
+}

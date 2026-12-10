@@ -1,0 +1,40 @@
+---
+layout: page
+---
+{%- comment -%} One data-science project. Its posts are found by matching
+   each post's `project:` to this page's `project_id:`. {%- endcomment -%}
+<h1 class="dynamic-title">{{ page.title | escape }}</h1>
+
+<div class="content">
+  {% if page.stack.size > 0 %}
+  <p>{% for tech in page.stack %}<code>{{ tech }}</code> {% endfor %}</p>
+  {% endif %}
+
+  {% assign has_repo = false %}{% if page.repo and page.repo != "" %}{% assign has_repo = true %}{% endif %}
+  {% assign has_demo = false %}{% if page.demo and page.demo != "" %}{% assign has_demo = true %}{% endif %}
+  {% if has_repo or has_demo %}
+  <p>
+    {% if has_repo %}<a href="{{ page.repo }}" rel="noopener">Code</a>{% endif %}
+    {% if has_repo and has_demo %} · {% endif %}
+    {% if has_demo %}<a href="{{ page.demo }}" rel="noopener">Live demo</a>{% endif %}
+  </p>
+  {% endif %}
+
+  {% if page.metric and page.metric != "" %}<p><strong>Result:</strong> {{ page.metric }}</p>{% endif %}
+
+  {% if page.cover and page.cover != "" %}
+  <img src="{{ page.cover | relative_url }}" alt="{{ page.title | escape }}: cover figure" loading="lazy">
+  {% endif %}
+
+  {{ content }}
+
+  {% assign related = site.posts | where: "project", page.project_id | sort: "date" %}
+  {% if related.size > 0 %}
+  <h2>Write-ups</h2>
+  <ul>
+    {% for post in related %}
+    <li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a> · {{ post.date | date: "%b %-d, %Y" }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>

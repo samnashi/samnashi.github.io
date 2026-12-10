@@ -1,0 +1,22 @@
+{%- comment -%}
+  Stand-in for al-folio's figure include, so posts written for al-folio
+  build on Chirpy unchanged:
+    {% include figure.liquid path="assets/img/x.png" caption="..." alt="..." %}
+  Uses: path (or url), alt, caption, title, class, width, height, loading.
+  Ignores al-folio-only options such as zoomable, sizes, max-width.
+  New posts can use plain Markdown instead:
+    ![Alt text](/assets/img/posts/<slug>/fig.png)
+    _Caption_
+{%- endcomment -%}
+{%- if include.url -%}
+  {%- assign fig_src = include.url -%}
+{%- else -%}
+  {%- assign fig_src = include.path | relative_url -%}
+{%- endif -%}
+{%- assign fig_alt = include.alt | default: include.caption | default: include.title | default: "" | strip_html -%}
+<figure class="figure{% if include.class %} {{ include.class | escape }}{% endif %}">
+<img src="{{ fig_src }}" alt="{{ fig_alt | escape }}"{% if include.title %} title="{{ include.title | escape }}"{% endif %}{% if include.width %} width="{{ include.width | escape }}"{% endif %}{% if include.height %} height="{{ include.height | escape }}"{% endif %} loading="{{ include.loading | default: 'lazy' | escape }}">
+{%- if include.caption %}
+<figcaption>{{ include.caption }}</figcaption>
+{%- endif %}
+</figure>

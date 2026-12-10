@@ -1,0 +1,5 @@
+{
+  "default": true,
+  "MD013": false, // line length: prose wraps however your editor likes
+  "MD033": false  // inline HTML is fine (<img>, <details>, Chirpy prompts)
+}

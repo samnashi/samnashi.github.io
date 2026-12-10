@@ -1,0 +1,20 @@
+---
+layout: page
+---
+{%- comment -%} One non-data-science project. Its docs live in _misc/<project_id>/
+   and declare `project: <project_id>`. {%- endcomment -%}
+<h1 class="dynamic-title">{{ page.title | escape }}</h1>
+
+<div class="content">
+  {{ content }}
+
+  {% assign docs = site.misc | where: "kind", "doc" | where: "project", page.project_id | sort: "order" %}
+  {% if docs.size > 0 %}
+  <h2>Docs</h2>
+  <ul>
+    {% for doc in docs %}
+    <li><a href="{{ doc.url | relative_url }}">{{ doc.title | escape }}</a>{% if doc.updated %} · updated {{ doc.updated | date: "%b %-d, %Y" }}{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>

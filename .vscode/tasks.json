@@ -1,0 +1,60 @@
+// Run these with Terminal > Run Task, or Ctrl+Shift+B for the preview.
+// They use Docker on your PC; nothing needs Ruby installed.
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Preview site",
+      "detail": "docker compose up jekyll, then open http://localhost:4000",
+      "type": "shell",
+      "command": "docker compose up jekyll",
+      "group": { "kind": "build", "isDefault": true },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Check: lint and spellcheck",
+      "detail": "Offline, read-only lint containers, same rules as CI",
+      "type": "shell",
+      "command": "docker compose run --rm lint && docker compose run --rm spellcheck",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Check: production build and link check",
+      "detail": "jekyll build plus html-proofer, like CI",
+      "type": "shell",
+      "command": "docker compose run --rm jekyll ./tools/test.sh",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "New: project, post or doc",
+      "detail": "Runs scripts/new.sh with the right front matter",
+      "type": "process",
+      "command": "${workspaceFolder}/scripts/new.sh",
+      "args": ["${input:kind}", "${input:title}", "${input:parent}"],
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "kind",
+      "type": "pickString",
+      "description": "What are you adding?",
+      "options": ["ds-post", "ds-project", "misc-doc", "misc-project"],
+      "default": "ds-post"
+    },
+    {
+      "id": "title",
+      "type": "promptString",
+      "description": "Title"
+    },
+    {
+      "id": "parent",
+      "type": "promptString",
+      "description": "Project id it belongs to (for ds-post and misc-doc; leave empty otherwise)",
+      "default": ""
+    }
+  ]
+}

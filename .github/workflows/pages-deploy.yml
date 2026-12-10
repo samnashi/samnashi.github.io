@@ -1,0 +1,83 @@
+name: "Build and Deploy"
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: [.gitignore, README.md, LICENSE]
+  pull_request:          # Dependabot PRs get built and tested, never deployed
+  workflow_dispatch:
+
+# Default: the workflow's token can do nothing. Each job asks for what it needs.
+permissions: {}
+
+concurrency:
+  group: "pages-${{ github.ref }}"
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read     # read the repo
+      pages: read        # configure-pages reads the Pages settings
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0              # Chirpy's last-modified dates need history
+          persist-credentials: false  # don't leave the token in .git/config
+
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Setup Ruby          # version comes from .ruby-version
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          bundler-cache: true     # installs exactly Gemfile.lock, cached
+
+      - name: Lint Markdown
+        uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7 # v25.1.0
+        with:
+          globs: |
+            _posts/**/*.md
+            _projects/**/*.md
+            _misc/**/*.md
+
+      - name: Spellcheck
+        uses: codespell-project/actions-codespell@e3258cca84ce02b0bb36a3d41f2c18f719a0cc1a # v2.4.3
+
+      - name: Audit gems for known vulnerabilities
+        run: bundle exec bundle-audit check --update
+
+      - name: Build site
+        run: bundle exec jekyll build -d "_site${{ steps.pages.outputs.base_path }}"
+        env:
+          JEKYLL_ENV: production
+
+      - name: Test site
+        run: |
+          bundle exec htmlproofer _site \
+            --disable-external \
+            --ignore-urls "/^http:\/\/127.0.0.1/,/^http:\/\/0.0.0.0/,/^http:\/\/localhost/"
+
+      - name: Upload site artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: "_site${{ steps.pages.outputs.base_path }}"
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write       # publish to GitHub Pages
+      id-token: write    # prove to Pages that this run is really this repo
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

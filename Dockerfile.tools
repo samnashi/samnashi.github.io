@@ -1,0 +1,18 @@
+# Lint and spellcheck tools, installed ONCE at build time at exact versions.
+# At run time they get no network and a read-only view of your files.
+# Digests from the official Docker library's records on 9 Dec 2026; check with:
+#   docker buildx imagetools inspect node:24-slim
+#   docker buildx imagetools inspect python:3.13-slim
+
+FROM node:24-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS lint
+RUN npm install --global --ignore-scripts --no-audit --no-fund markdownlint-cli2@0.24.2
+USER node
+WORKDIR /work
+ENTRYPOINT ["markdownlint-cli2"]
+
+FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS spell
+RUN pip install --no-cache-dir --disable-pip-version-check codespell==2.4.3 \
+ && useradd --create-home tool
+USER tool
+WORKDIR /work
+ENTRYPOINT ["codespell"]

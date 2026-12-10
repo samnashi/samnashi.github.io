@@ -1,0 +1,4 @@
+{
+  // Live Markdown linting with the same rules as CI (.markdownlint.jsonc).
+  "recommendations": ["DavidAnson.vscode-markdownlint"]
+}

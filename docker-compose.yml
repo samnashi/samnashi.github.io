@@ -1,0 +1,45 @@
+name: blog
+
+# Settings shared by every service (a YAML anchor, reused with "<<: *hardening").
+x-hardening: &hardening
+  read_only: true                            # container's own filesystem is read-only
+  cap_drop: [ALL]                            # drop every Linux kernel privilege
+  security_opt: ["no-new-privileges:true"]   # nothing inside can gain privileges later
+  tmpfs: [/tmp]                              # a small scratch area that vanishes on exit
+
+services:
+  jekyll:
+    <<: *hardening
+    build:
+      context: .
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    image: blog-jekyll:local
+    ports:
+      - "127.0.0.1:4000:4000"                # only YOUR machine can open the dev site
+      - "127.0.0.1:35729:35729"              # live reload, same rule
+    volumes:
+      - .:/srv/jekyll                        # your project folder, live
+    environment:
+      JEKYLL_ENV: development
+      HOME: /tmp
+
+  lint:
+    <<: *hardening
+    build: { context: ., dockerfile: Dockerfile.tools, target: lint }
+    image: blog-lint:local
+    profiles: [tools]                        # never started by a plain "docker compose up"
+    network_mode: none                       # no internet at run time
+    volumes:
+      - .:/work:ro                           # read-only view of your files
+    command: ["_posts/**/*.md", "_projects/**/*.md", "_misc/**/*.md"]
+
+  spellcheck:
+    <<: *hardening
+    build: { context: ., dockerfile: Dockerfile.tools, target: spell }
+    image: blog-spell:local
+    profiles: [tools]
+    network_mode: none
+    volumes:
+      - .:/work:ro

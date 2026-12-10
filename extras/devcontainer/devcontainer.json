@@ -1,0 +1,62 @@
+// OPTIONAL. To use: copy this file to .devcontainer/devcontainer.json, set the
+// User settings listed in README.md, then run "Dev Containers: Reopen in Container".
+// The plain Docker Compose preview is the safer default; see README.md.
+//
+// Builds from the repo's own hardened Dockerfile, so the dev container and
+// `docker compose` share one pinned Ruby image and one frozen set of gems.
+// Pair it with the host User settings in the notes: some of the protection
+// can only be switched on from outside the container.
+{
+  "name": "Blog (Jekyll + Chirpy)",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "context": ".."
+  },
+
+  // Your project folder appears at /srv/jekyll. Keep that path: the
+  // Dockerfile's BUNDLE_GEMFILE points there.
+  "workspaceMount": "source=${localWorkspaceFolder},target=/srv/jekyll,type=bind",
+  "workspaceFolder": "/srv/jekyll",
+
+  // Everything runs as the image's unprivileged user. VS Code changes that
+  // user's UID/GID to match yours, so generated files stay owned by you.
+  "containerUser": "jekyll",
+  "remoteUser": "jekyll",
+  "updateRemoteUserUID": true,
+
+  // Same kernel hardening as docker-compose.yml. Not read-only, because the
+  // VS Code server installs and runs its own files under ~/.vscode-server.
+  "runArgs": ["--cap-drop=ALL", "--security-opt=no-new-privileges:true"],
+  "init": true,
+
+  // Forward, never publish (no "appPort", no "-p" in runArgs). VS Code tunnels
+  // these to 127.0.0.1 on your PC, and to Jekyll the tunnel looks like
+  // localhost, so the server can listen on 127.0.0.1 inside the container.
+  "forwardPorts": [4000, 35729],
+  "portsAttributes": {
+    "4000": { "label": "Blog preview", "requireLocalPort": true },
+    "35729": { "label": "Live reload", "requireLocalPort": true }
+  },
+  // Don't tunnel any other port something inside happens to open.
+  "otherPortsAttributes": { "onAutoForward": "ignore" },
+
+  // Nothing to install: the gems are already in the image, frozen.
+  // (The starter's post-create.sh piped a remote script into sh; it's gone.)
+  "postCreateCommand": "bundle check",
+
+  // Belt and braces only. The real fix is launching VS Code with no SSH
+  // agent (see notes): this variable doesn't remove a forwarded socket.
+  "remoteEnv": { "SSH_AUTH_SOCK": "" },
+
+  "customizations": {
+    "vscode": {
+      // Each extension is code running inside, with access to your files.
+      // Keep the list short and from publishers you know.
+      "extensions": ["DavidAnson.vscode-markdownlint"],
+      "settings": {
+        "git.terminalAuthentication": false,
+        "github.gitAuthentication": false
+      }
+    }
+  }
+}

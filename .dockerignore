@@ -1,0 +1,14 @@
+# Only Gemfile and Gemfile.lock are copied into the image; keep everything else
+# out of the build context (faster builds, no accidental secrets).
+.git
+.env
+_site
+.jekyll-cache
+.sass-cache
+assets
+_posts
+_misc
+_projects
+_bibliography
+extras
+node_modules
